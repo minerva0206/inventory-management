@@ -2,48 +2,64 @@ package com.inventory.management.system.controller;
 
 import com.inventory.management.system.dto.ProductRequestDto;
 import com.inventory.management.system.dto.ProductResponseDto;
-import com.inventory.management.system.entity.Product;
 import com.inventory.management.system.service.ProductService;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
-@RequestMapping("api/product")
+@RequestMapping("/api/products")
 public class ProductController {
 
-    private ModelMapper modelMapper = new ModelMapper();
+    private final ProductService productService;
 
-    @Autowired
-    private ProductService productService;
-
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
 
     @PostMapping
-    public ResponseEntity<ProductResponseDto> createProduct(@RequestBody @Validated ProductRequestDto requestDto) {
-        Product product = productService.createProduct(requestDto);
-        ProductResponseDto responseDto = modelMapper.map(product, ProductResponseDto.class);
-        return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
+    public ResponseEntity<ProductResponseDto> createProduct(@RequestBody ProductRequestDto requestDto) {
+        ProductResponseDto created = productService.createProduct(requestDto);
+        return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
-    @GetMapping()
-    public ResponseEntity<Page<ProductResponseDto>> getAllProducts(@RequestParam(name = "page", defaultValue = "0", required = false) Integer page,
-             @RequestParam(name = "size", defaultValue = "20", required = false) Integer size,
-             @RequestParam(name = "direction",defaultValue = "DESC", required = false)String direction,
-             @RequestParam(name = "sort_by", defaultValue = "createdAt", required = false)String sortBy,
-             @RequestParam(name = "category_id", required = false) Long categoryId){
-        return new ResponseEntity<>(productService.getAllProducts(page,size,direction,sortBy,categoryId), HttpStatus.OK);
+    @GetMapping
+    public ResponseEntity<Page<ProductResponseDto>> getAllProducts(
+            @RequestParam(defaultValue = "0") Integer page,
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(required = false) Long categoryId
+    ) {
+        Page<ProductResponseDto> products = productService.getAllProducts(page, size, direction, sortBy, categoryId);
+        return ResponseEntity.ok(products);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductResponseDto> getOneProduct(@PathVariable Long id) {
+        ProductResponseDto product = productService.getOneProduct(id);
+        return ResponseEntity.ok(product);
+    }
+
     @PatchMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable("id") Long id,
-                                                 @RequestBody ProductRequestDto productRequestDto){
-        Product product = productService.updateProduct(id,productRequestDto);
-        return new ResponseEntity<>(product, HttpStatus.OK);
+    public ResponseEntity<ProductResponseDto> updateProduct(
+            @PathVariable Long id,
+            @RequestBody ProductRequestDto requestDto
+    ) {
+        ProductResponseDto updated = productService.updateProduct(id, requestDto);
+        return ResponseEntity.ok(updated);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        productService.deleteProduct(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/restore/{id}")
+    public ResponseEntity<Void> restoreProduct(@PathVariable Long id) {
+        productService.restoreProduct(id);
+        return ResponseEntity.noContent().build();
+    }
 }

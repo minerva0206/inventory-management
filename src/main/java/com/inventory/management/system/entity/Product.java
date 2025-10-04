@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 
 @Data
@@ -18,6 +19,8 @@ public class Product {
    private String description;
    private Integer quantity;
    private Double price;
+   private Boolean deleted = false;
+
 
    @ManyToOne(fetch = FetchType.EAGER)
    @JoinColumn(name = "category")
@@ -29,6 +32,9 @@ public class Product {
    @Column(name = "created_at")
    @CreationTimestamp
    private LocalDateTime createdAt;
+   @Column(name = "deleted_at")
+   private LocalDateTime deletedAt;
+
 
    public Long getId() {
       return id;
@@ -85,4 +91,31 @@ public class Product {
    public void setCreatedAt(LocalDateTime createdAt) {
       this.createdAt = createdAt;
    }
+
+   public LocalDateTime getDeletedAt() {
+      return deletedAt;
+   }
+
+   public void setDeletedAt(LocalDateTime deletedAt) {
+      this.deletedAt = deletedAt;
+   }
+
+   public Boolean getDeleted() {
+      return deleted;
+   }
+
+   public void setDeleted(Boolean deleted) {
+      this.deleted = deleted;
+   }
+
+
+   @Override
+   public boolean equals(Object o) {
+      if (this == o) return true;
+      if (!(o instanceof Product)) return false;
+      Product product = (Product) o;
+      return Objects.equals(id, product.id);
+   }
+   @Override
+   public int hashCode() { return Objects.hash(id); }
 }

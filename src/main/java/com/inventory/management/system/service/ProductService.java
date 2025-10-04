@@ -4,74 +4,114 @@ import com.inventory.management.system.dto.ProductRequestDto;
 import com.inventory.management.system.dto.ProductResponseDto;
 import com.inventory.management.system.entity.Category;
 import com.inventory.management.system.entity.Product;
+import com.inventory.management.system.repository.CategoryRepository;
 import com.inventory.management.system.repository.ProductRepository;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Map;
 
 @Service
 public class ProductService {
 
-    @Autowired
-    private ProductRepository productRepository;
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
+    // Just a simple ModelMapper instance, no Spring bean
     private ModelMapper modelMapper = new ModelMapper();
 
-
-    public Product createProduct(ProductRequestDto requestDto) {
-
-        Product convertedProduct = modelMapper.map(requestDto, Product.class);
-        convertedProduct.setId(null);
-        convertedProduct.setCategory(new Category(requestDto.getCategoryId()));
-        return productRepository.save(convertedProduct);
-
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+        this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
     }
 
-    private boolean isValidSortField(String fieldName){
+    private boolean isValidSortField(String fieldName) {
+        if (fieldName == null) return false;
         return Arrays.stream(Product.class.getDeclaredFields())
-                .anyMatch(field ->field.getName().equals(fieldName));
+                .anyMatch(field -> field.getName().equals(fieldName));
     }
+
+    // Create product
+    public ProductResponseDto createProduct(ProductRequestDto requestDto) {
+        Product product = modelMapper.map(requestDto, Product.class);
+        product.setId(null);
+
+        Category category = categoryRepository.findById(requestDto.getCategoryId())
+                .orElseThrow(() -> new EntityNotFoundException("Category not found with id " + requestDto.getCategoryId()));
+        product.setCategory(category);
+        product.setDeleted(false);
+        product.setDeletedAt(null);
+
+        Product saved = productRepository.save(product);
+        return modelMapper.map(saved, ProductResponseDto.class);
+    }
+
+    // Get all products
     public Page<ProductResponseDto> getAllProducts(Integer page, Integer size, String direction, String sortBy, Long categoryId) {
-        if (!this.isValidSortField(sortBy)) {
-            sortBy = "createdAt";
-        }
-        Sort sort = direction.equalsIgnoreCase("asc")?Sort.by(sortBy).ascending(): Sort.by(sortBy).descending();
-        Pageable pageable = PageRequest.of(page,size,sort);
+        if (!isValidSortField(sortBy)) sortBy = "createdAt";
+        Sort sort = "asc".equalsIgnoreCase(direction) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
         Page<Product> productPage;
-        if(categoryId !=null){
-            productPage = this.productRepository.findByCategory(new Category(categoryId), pageable);
-        }else{
-            productPage = this.productRepository.findAll(pageable);
+        if (categoryId != null) {
+            Category category = categoryRepository.findById(categoryId)
+                    .orElseThrow(() -> new EntityNotFoundException("Category not found with id " + categoryId));
+            productPage = productRepository.findByCategoryAndDeletedFalse(category, pageable);
+        } else {
+            productPage = productRepository.findAllByDeletedFalse(pageable);
         }
-        Page<ProductResponseDto> dtoPage =productPage.map(product-> modelMapper.map(product,ProductResponseDto.class));
-                return dtoPage;
+
+        return productPage.map(p -> modelMapper.map(p, ProductResponseDto.class));
     }
-    public Product updateProduct(Long id, ProductRequestDto productRequestDto) {
-        //find the existing product
-        Product existing = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with id " + id));
+
+    // Get one product
+    public ProductResponseDto getOneProduct(Long id) {
+        Product product = productRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new EntityNotFoundException("Product not found with id " + id));
+        return modelMapper.map(product, ProductResponseDto.class);
+    }
+
+    // Update product
+    public ProductResponseDto updateProduct(Long id, ProductRequestDto requestDto) {
+        Product existing = productRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new EntityNotFoundException("Product not found with id " + id));
 
         modelMapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
-        modelMapper.map(productRequestDto, existing);
-        // Save updated product
-        return productRepository.save(existing);
 
+        if (requestDto.getCategoryId() != null) {
+            Category category = categoryRepository.findById(requestDto.getCategoryId())
+                    .orElseThrow(() -> new EntityNotFoundException("Category not found with id " + requestDto.getCategoryId()));
+            existing.setCategory(category);
+        }
+
+        modelMapper.map(requestDto, existing);
+
+        Product saved = productRepository.save(existing);
+        return modelMapper.map(saved, ProductResponseDto.class);
     }
 
-    public Product getOneProduct(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Entity with ID " + id + " not found"));
+    // Soft delete product
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new EntityNotFoundException("Product not found with id " + id));
+        product.setDeleted(true);
+        product.setDeletedAt(LocalDateTime.now());
+        productRepository.save(product);
     }
 
-
+    // Restore soft-deleted product
+    public void restoreProduct(Long id) {
+        Product product = productRepository.findByIdAndDeletedTrue(id)
+                .orElseThrow(() -> new EntityNotFoundException("Deleted product not found with id " + id));
+        product.setDeleted(false);
+        product.setDeletedAt(null);
+        productRepository.save(product);
+    }
 }
