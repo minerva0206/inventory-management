@@ -6,7 +6,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.5.6</version>
-		<relativePath/>
+		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.inventory</groupId>
 	<artifactId>management.system</artifactId>
@@ -119,7 +119,6 @@
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
 							<version>${lombok.version}</version>
-
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
@@ -138,5 +137,4 @@
 			</plugin>
 		</plugins>
 	</build>
-
 </project>
