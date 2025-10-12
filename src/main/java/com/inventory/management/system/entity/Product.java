@@ -12,6 +12,11 @@ import java.util.Objects;
 @Data
 @Entity
 public class Product {
+
+
+   public Product() {
+   }
+
    @Id
    @GeneratedValue(strategy = GenerationType.AUTO)
    private Long id;
@@ -34,7 +39,6 @@ public class Product {
    private LocalDateTime createdAt;
    @Column(name = "deleted_at")
    private LocalDateTime deletedAt;
-
 
    public Long getId() {
       return id;
@@ -82,6 +86,14 @@ public class Product {
 
    public void setUpdatedAt(LocalDateTime updatedAt) {
       this.updatedAt = updatedAt;
+   }
+
+   public Category getCategory() {
+      return category;
+   }
+
+   public void setCategory(Category category) {
+      this.category = category;
    }
 
    public LocalDateTime getCreatedAt() {

@@ -9,6 +9,7 @@ import com.inventory.management.system.repository.ProductRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.Conditions;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductService {
@@ -24,8 +27,8 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
 
-    // Just a simple ModelMapper instance, no Spring bean
-    private ModelMapper modelMapper = new ModelMapper();
+    @Autowired
+    private ModelMapper modelMapper;
 
     public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
@@ -80,10 +83,12 @@ public class ProductService {
 
     // Update product
     public ProductResponseDto updateProduct(Long id, ProductRequestDto requestDto) {
-        Product existing = productRepository.findByIdAndDeletedFalse(id)
+        Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Product not found with id " + id));
 
         modelMapper.getConfiguration().setPropertyCondition(Conditions.isNotNull());
+
+        modelMapper.map(requestDto, existing);
 
         if (requestDto.getCategoryId() != null) {
             Category category = categoryRepository.findById(requestDto.getCategoryId())
@@ -91,7 +96,7 @@ public class ProductService {
             existing.setCategory(category);
         }
 
-        modelMapper.map(requestDto, existing);
+        existing.setId(id);
 
         Product saved = productRepository.save(existing);
         return modelMapper.map(saved, ProductResponseDto.class);
@@ -113,5 +118,11 @@ public class ProductService {
         product.setDeleted(false);
         product.setDeletedAt(null);
         productRepository.save(product);
+    }
+    public List<ProductResponseDto> notifyLowStock(int threshold) {
+        List<Product> lowStockProducts = productRepository.findByQuantityLessThanAndDeletedFalse(threshold);
+        return lowStockProducts.stream()
+                .map(product -> modelMapper.map(product, ProductResponseDto.class))
+                .collect(Collectors.toList());
     }
 }

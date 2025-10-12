@@ -5,6 +5,7 @@ import com.inventory.management.system.entity.Category;
 import com.inventory.management.system.service.CategoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,6 +42,7 @@ public class CategoryController {
     }
 
     // Update category (partial)
+
     @PatchMapping("/{id}")
     public ResponseEntity<CategoryResponseDto> updateCategory(@PathVariable Long id,
                                                               @RequestBody Category category) {
@@ -49,6 +51,7 @@ public class CategoryController {
     }
 
     // Soft delete category
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
         categoryService.deleteCategory(id);
@@ -56,6 +59,7 @@ public class CategoryController {
     }
 
     // Restore soft-deleted category
+
     @PutMapping("/restore/{id}")
     public ResponseEntity<Void> restoreCategory(@PathVariable Long id) {
         categoryService.restoreCategory(id);

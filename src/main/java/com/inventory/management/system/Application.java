@@ -1,7 +1,9 @@
 package com.inventory.management.system;
 
+import org.modelmapper.ModelMapper; // 1. Import ModelMapper
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean; // 2. Import @Bean
 
 @SpringBootApplication
 public class Application {
@@ -10,4 +12,8 @@ public class Application {
 		SpringApplication.run(Application.class, args);
 	}
 
+	@Bean
+	public ModelMapper modelMapper() {
+		return new ModelMapper();
+	}
 }
