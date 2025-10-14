@@ -19,18 +19,13 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
-    /**
-     * Generates a JWT token for the authenticated user using the required claims.
-     * This updated signature allows you to pass the email and role strings directly,
-     * resolving the type incompatibility error you were facing.
-     * * @param email The user's email, used as the subject (sub) of the JWT.
-     * @param role The user's role, added as a custom claim.
-     * @return The signed JWT string.
-     */
+    
+     //Generates a JWT token for the authenticated user using the required claims.
+     
     public String generateToken(String email, String role) {
         return Jwts.builder()
-                .setSubject(email) // Use the email string directly
-                .claim("role", role) // Use the role string directly
+                .setSubject(email) // Uses the email string directly
+                .claim("role", role) // Uses the role string directly
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(new Date().getTime() + this.jwtExpiration))
                 .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes()), SignatureAlgorithm.HS256)
