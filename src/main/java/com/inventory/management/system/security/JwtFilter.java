@@ -59,7 +59,7 @@ public class JwtFilter extends OncePerRequestFilter {
                         User user = userOptional.get();
                         System.out.println("User found: " + user.getEmail() + ", role=" + user.getRole());
 
-                        // Ensure ROLE_ prefix is correct for Spring Security
+                        // Ensures that ROLE_ prefix is correct for Spring Security
                         String role = user.getRole().startsWith("ROLE_") ? user.getRole() : "ROLE_" + user.getRole();
 
                         UsernamePasswordAuthenticationToken authenticationToken =
