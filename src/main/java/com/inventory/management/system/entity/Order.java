@@ -5,7 +5,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "orders") // avoid reserved SQL word
+@Table(name = "orders") 
 public class Order {
 
     @Id
