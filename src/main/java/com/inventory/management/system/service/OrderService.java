@@ -29,12 +29,12 @@ public class OrderService {
     @Autowired
     private ModelMapper modelMapper;
 
-    // ✅ Generate order number before saving
+    // Generate order number before saving
     private String generateOrderNumber() {
         return "ORD-" + java.time.Year.now() + "-" + System.currentTimeMillis();
     }
 
-    // ✅ Now accepts logged-in User from controller
+    // Now accepts logged-in User from controller to create order
     public OrderResponseDto createOrder(OrderRequestDto requestDto, User user) {
         Product product = productRepository.findById(requestDto.getProductId())
                 .orElseThrow(() -> new EntityNotFoundException("Product not found with id " + requestDto.getProductId()));
@@ -49,7 +49,7 @@ public class OrderService {
 
         Double totalPrice = product.getPrice() * requestDto.getQuantity();
 
-        // ✅ Generate order number first
+        // Generate order number first
         Order order = new Order();
         order.setOrderNumber(generateOrderNumber());
         order.setProduct(product);
