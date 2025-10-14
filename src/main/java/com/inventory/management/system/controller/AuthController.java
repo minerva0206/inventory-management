@@ -45,9 +45,7 @@ public class AuthController {
         user.setEmail(requestDto.getEmail());
         user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
 
-        // CRITICAL: Set role, defaulting to ROLE_CUSTOMER if not provided
-        // This allows registration requests to specify ROLE_ADMIN if needed,
-        // otherwise it saves the user as a basic customer.
+      
         user.setRole(requestDto.getRole() != null ? requestDto.getRole() : "ROLE_CUSTOMER");
 
         User savedUser = userRepository.save(user);
