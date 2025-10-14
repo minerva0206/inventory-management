@@ -64,27 +64,27 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs.yaml", "/swagger-ui.html").permitAll()
 
-                        // ✅ Everything else requires authentication
+                        //  Everything else requires authentication
                         .anyRequest().authenticated()
                 )
 
-                // ✅ Use custom unauthorized handler
+                // Use custom unauthorized handler
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(restAuthenticationEntryPoint())
                 )
 
-                // ✅ Stateless JWT (no sessions)
+                // Stateless JWT (no sessions)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 );
 
-        // ✅ Add JWT filter before username/password filter
+        // Add JWT filter before username/password filter
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    // ✅ CORS configuration for Angular / Cursor frontend
+    // CORS configuration for Angular frontend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
