@@ -20,24 +20,23 @@ public class OrderController {
     @Autowired
     private OrderService orderService;
 
-    /**
-     * Create a new order for the authenticated user.
-     * The logged-in user is automatically set as the customer.
-     */
+     // Create a new order for the authenticated user.
+     // The logged-in user is automatically set as the customer.
+     
+    
     @PostMapping
     public ResponseEntity<OrderResponseDto> createOrder(
             @RequestBody OrderRequestDto requestDto,
             Authentication authentication) {
 
-        User loggedInUser = (User) authentication.getPrincipal(); // ✅ retrieve the user from JWT
+        User loggedInUser = (User) authentication.getPrincipal(); 
         OrderResponseDto response = orderService.createOrder(requestDto, loggedInUser);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    /**
-     * Get all orders (paginated)
-     * Accessible by any authenticated user.
-     */
+     // Get all orders (paginated)
+     // Accessible by any authenticated user.
+  
     @GetMapping
     public ResponseEntity<Page<OrderResponseDto>> getAllOrders(
             @RequestParam(name = "page", defaultValue = "0") Integer page,
@@ -48,17 +47,16 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getAllOrders(page, size, direction, sortBy));
     }
 
-    /**
-     * Get one order by ID.
-     */
+    // Get one order by ID.
+     
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponseDto> getOneOrder(@PathVariable Long id) {
         return ResponseEntity.ok(orderService.getOneOrder(id));
     }
 
-    /**
-     * Delete order - ADMIN only
-     */
+    
+     // Delete order - ADMIN only
+     
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
@@ -66,9 +64,8 @@ public class OrderController {
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * Get all orders for a specific product.
-     */
+     //Get all orders for a specific product.
+    
     @GetMapping("/by-product/{productId}")
     public ResponseEntity<List<OrderResponseDto>> getOrdersByProduct(@PathVariable Long productId) {
         return ResponseEntity.ok(orderService.getOrdersByProduct(productId));
